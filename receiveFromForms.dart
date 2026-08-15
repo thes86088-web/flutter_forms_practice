@@ -19,7 +19,7 @@ class MyApp extends StatelessWidget {
 class ThisWidgetRespondsToFormData extends StatelessWidget {
   final bool formLaunched;
   final bool submittedSuccessfully;
-  final FormData formData;
+  final String formData;
 
   ThisWidgetRespondsToFormData({
     required this.formLaunched,
@@ -27,31 +27,24 @@ class ThisWidgetRespondsToFormData extends StatelessWidget {
     required this.formData,
   });
 
-  /*
-  ThisWidgetRespondsToFormData( bool flag, this.formData ){
-    this.submittedSuccessfully = flag ;
-  }
-  */
-
-  Color colorBasedOnFormData(FormData fD) {
-    return Color.fromARGB(100, fD.red, fD.green, fD.blue);
-  }
-
   Widget build(BuildContext context) {
-    String labelContent = (submittedSuccessfully)
-        ? "form Submitted !"
-        : "default";
+    String content = "not launched";
 
-    Color chosenColor = (submittedSuccessfully)
-        ? colorBasedOnFormData(formData)
-        : Colors.black87;
+    if (formLaunched) {
+      if (submittedSuccessfully) {
+        content = "this case is not possible";
+      } else {
+        content = "form opened !";
+      }
+    } else {
+      if (submittedSuccessfully) {
+        content = formData;
+      } else {
+        content = "app just loaded !";
+      }
+    }
 
-    return Column(
-      children: [
-        Center(child: Text(labelContent)),
-        Container(color: chosenColor, height: 200, width: 200),
-      ],
-    );
+    return Text(content);
   }
 }
 
@@ -60,25 +53,21 @@ class ThisScreenLaunchesForm extends StatefulWidget {
 }
 
 class _ThisScreenLaunchesFormState extends State<ThisScreenLaunchesForm> {
-  //Widget displayFormInfo () {}
 
-  //String content = " No data obtained from the form yet ";
   bool formLaunched = false;
   bool submittedSuccessfully = false;
-  FormData formData = FormData(0, 0, 0);
+  String formData = "default";
 
-  Future<FormData> receiveFromForm() async {
+  Future<String> receiveFromForm() async {
     var tempCount = 0;
     while (tempCount < 100) {
       tempCount = tempCount + 1;
     }
-    //Future< FormData > result = FormData(13, 13, 13);
-    FormData result = FormData(13, 13, 13);
+    String result = "data received from Form";
     return result;
-    //return FormData( 13, 13, 13 );
   }
 
-  void updateData(FormData newFormData) {
+  void updateData(String newFormData) {
     setState(() {
       formData = newFormData;
     });
@@ -99,69 +88,25 @@ class _ThisScreenLaunchesFormState extends State<ThisScreenLaunchesForm> {
   }
 
   Widget build(BuildContext context) {
-    final Widget content;
-
-    if (formLaunched == true && submittedSuccessfully == false) {
-      content = CircularProgressIndicator();
-    } else {
-      content = ThisWidgetRespondsToFormData(
-        formLaunched: formLaunched,
-        submittedSuccessfully: submittedSuccessfully,
-        formData: formData,
-      );
-    }
-
-    /*if (formLaunched) {
-      if (submittedSuccessfully) {
-        content = ThisWidgetRespondsToFormData(
-          formLaunched: formLaunched,
-          submittedSuccessfully: submittedSuccessfully,
-          formData: formData,
-        );
-      } else {
-        content = CircularProgressIndicator();
-      }
-    } else {
-        content = ThisWidgetRespondsToFormData(
-        formLaunched: formLaunched,
-        submittedSuccessfully: submittedSuccessfully,
-        formData: formData,
-      );
-    }
-    */
     return Scaffold(
       body: Column(
         children: [
-          /*Text( content )*/
-          content,
-
-          /*ThisWidgetRespondsToFormData(
-            formLaunched : formLaunched,
-            submittedSuccessfully : submittedSuccessfully,
-            formData : formData,
-          ),*/
+          ThisWidgetRespondsToFormData(
+            formLaunched: formLaunched,
+            submittedSuccessfully: submittedSuccessfully,
+            formData: formData,
+          ),
           ElevatedButton(
             child: Text("Launch Form"),
             onPressed: () async {
               showLoading();
-              //Future< FormData > receivedFormData = await receiveFromForm( );
-              FormData receivedFormData = await receiveFromForm();
-
+              String receivedFormData = await receiveFromForm();
               updateData(receivedFormData);
               backFromLoading();
-
-              //Navigator.of(context).push( MaterialPage  );
             },
           ),
         ],
       ),
     );
   }
-}
-
-class FormData {
-  int red;
-  int green;
-  int blue;
-  FormData(this.red, this.green, this.blue);
 }
