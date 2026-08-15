@@ -1,153 +1,150 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  MyApp({super.key});
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return const MaterialApp(
       debugShowCheckedModeBanner: false,
       home: ThisScreenLaunchesForm(),
     );
   }
 }
 
+// ────────────────────────────────────────────────
+// Display widget
+// ────────────────────────────────────────────────
 class ThisWidgetRespondsToFormData extends StatelessWidget {
-  final bool formLaunched;
-  final bool submittedSuccessfully;
+  final bool isLoading;
   final String formData;
 
-  ThisWidgetRespondsToFormData({
-    required this.formLaunched,
-    required this.submittedSuccessfully,
+  const ThisWidgetRespondsToFormData({
+    super.key,
+    required this.isLoading,
     required this.formData,
   });
 
+  @override
   Widget build(BuildContext context) {
-    String content = "not launched";
-
-    if (formLaunched) {
-      if (submittedSuccessfully) {
-        content = "this case is not possible";
-      } else {
-        content = "form opened !";
-      }
-    } else {
-      if (submittedSuccessfully) {
-        content = formData;
-      } else {
-        content = "app just loaded !";
-      }
+    if (isLoading) {
+      return const Text('Form opened…');
     }
-
-    return Text(content);
+    return Text(formData);
   }
 }
 
+// ────────────────────────────────────────────────
+// Form screen
+// ────────────────────────────────────────────────
 class ThisWidgetContainsTheForm extends StatefulWidget {
+  const ThisWidgetContainsTheForm({super.key});
+
+  @override
   State<ThisWidgetContainsTheForm> createState() =>
       _ThisWidgetContainsTheFormState();
 }
 
 class _ThisWidgetContainsTheFormState extends State<ThisWidgetContainsTheForm> {
-  String newData = "default form data";
+  final _formKey = GlobalKey<FormState>();
+  String _newData = 'default form data';
 
-  void popNavigatorAndSendData() {
-    Navigator.of(context).pop(newData);
+  void _submit() {
+    if (_formKey.currentState!.validate()) {
+      _formKey.currentState!.save();          // triggers onSaved
+      Navigator.of(context).pop(_newData);    // send data back
+    }
   }
 
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 2000,
-      width: 2000,
-      child: Form(
-        child: Column(
-          children: [
-            TextFormField(
-              validator: (value) {
-                if (value == null) {
-                  value = "value is null";
-                }
-                return "this validated : " + value;
-              },
-              onSaved: (value) {
-                newData = value!;
-              },
-            ),
-            TextButton(
-              child: Text("Submitted"),
-              onPressed: popNavigatorAndSendData,
-            ),
-          ],
+    return Scaffold(
+      appBar: AppBar(title: const Text('Form')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Enter data'),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter something';
+                  }
+                  return null; // valid
+                },
+                onSaved: (value) {
+                  _newData = value!;
+                },
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: _submit,
+                child: const Text('Submit'),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
+// ────────────────────────────────────────────────
+// Main screen that launches the form
+// ────────────────────────────────────────────────
 class ThisScreenLaunchesForm extends StatefulWidget {
+  const ThisScreenLaunchesForm({super.key});
+
+  @override
   State<ThisScreenLaunchesForm> createState() => _ThisScreenLaunchesFormState();
 }
 
 class _ThisScreenLaunchesFormState extends State<ThisScreenLaunchesForm> {
-  bool formLaunched = false;
-  bool submittedSuccessfully = false;
-  String formData = "default";
+  bool _isLoading = false;
+  String _formData = 'app just loaded !';
 
-  Future<String> receiveFromForm() async {
-    String result = await Navigator.push(
+  Future<void> _launchForm() async {
+    setState(() => _isLoading = true);
+
+    final result = await Navigator.push<String>(
       context,
-      MaterialPageRoute(builder: (context) => ThisWidgetContainsTheForm()),
+      MaterialPageRoute(
+        builder: (_) => const ThisWidgetContainsTheForm(),
+      ),
     );
-    //String result = "data received from Form";
-    return result;
-  }
 
-  void updateData(String newFormData) {
     setState(() {
-      formData = newFormData;
+      _isLoading = false;
+      if (result != null) {
+        _formData = result;
+      }
     });
   }
 
-  void showLoading() {
-    setState(() {
-      formLaunched = true;
-      submittedSuccessfully = false;
-    });
-  }
-
-  void backFromLoading() {
-    setState(() {
-      formLaunched = false;
-      submittedSuccessfully = true;
-    });
-  }
-
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        children: [
-          ThisWidgetRespondsToFormData(
-            formLaunched: formLaunched,
-            submittedSuccessfully: submittedSuccessfully,
-            formData: formData,
-          ),
-          ElevatedButton(
-            child: Text("Launch Form"),
-            onPressed: () async {
-              showLoading();
-              String receivedFormData = await receiveFromForm();
-              //String receivedFormData = await receiveFromForm();
-
-              updateData(receivedFormData);
-              backFromLoading();
-            },
-          ),
-        ],
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ThisWidgetRespondsToFormData(
+              isLoading: _isLoading,
+              formData: _formData,
+            ),
+            const SizedBox(height: 30),
+            ElevatedButton(
+              onPressed: _isLoading ? null : _launchForm,
+              child: const Text('Launch Form'),
+            ),
+          ],
+        ),
       ),
     );
   }
