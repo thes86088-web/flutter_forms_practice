@@ -26,6 +26,9 @@ class ThisWidgetContainsForm extends StatefulWidget {
 
 class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
   //StudentInfo formData = StudentInfo(  ) ;
+
+  GlobalKey<FormState> formRef = GlobalKey<FormState>();
+
   String newRollNo = "newDefaultRollNo";
   String newName = "newDefaultName";
   int newAttendance = 1;
@@ -39,10 +42,47 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
     return result;
   }
 
+  void submitNewName() {
+    StudentInfo newStudentInfo = packAsStudentInfo();
+    Navigator.pop(context, newStudentInfo);
+  }
+
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Add new details for the student")),
-      body: Form(child: TextFormField(), key: widget.mainPageStateRef),
+      body: Form(
+        child: Column(
+          children: [
+            /*Expanded(
+              child:*/
+            TextFormField(
+              validator: (nameValue) {
+                if (nameValue == newName) {
+                  return "same as existing details !";
+                } else {
+                  if ((nameValue == null) | (nameValue!.isEmpty)) {
+                    return "this field cannot be empty !";
+                  } else {
+                    return null;
+                  }
+                }
+              },
+              onSaved: (nameValue) {
+                newName = nameValue!;
+              },
+              //),
+            ),
+            TextButton(
+              child: Text("Confirm Name"),
+              onPressed: () {
+                formRef.currentState!.save();
+                submitNewName();
+              },
+            ),
+          ],
+        ),
+        key: formRef,
+      ),
     );
   }
 }
@@ -66,7 +106,8 @@ class ThisWidgetDisplaysStudentInfo extends StatelessWidget {
 class ButtonToLaunchForm extends StatelessWidget {
   //final GlobalKey<_ThisPageHasInfoAndButtonState> mainPageStateRef;
   final ActiveInactiveColors activeInactiveColors;
-  final Future<StudentInfo> Function() funcToLaunchForm;
+  //final Future<StudentInfo> Function() funcToLaunchForm;
+  final void Function() funcToLaunchForm;
 
   ButtonToLaunchForm({
     //required this.mainPageStateRef,
@@ -111,6 +152,13 @@ class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
     return result;
   }
 
+  void updateStudentDetails() async {
+    StudentInfo newValues = await thisFunctionLaunchesForm();
+    setState(() {
+      studentInfo = newValues;
+    });
+  }
+
   //_ThisPageHasInfoAndButton( {super.key} );
 
   Widget build(BuildContext context) {
@@ -124,7 +172,7 @@ class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
         ThisWidgetDisplaysStudentInfo(studentInfo),
         ButtonToLaunchForm(
           /*mainPageStateRef : stateRef, */ activeInactiveColors: buttonColors,
-          funcToLaunchForm: thisFunctionLaunchesForm,
+          funcToLaunchForm: updateStudentDetails,
         ),
       ],
     );
