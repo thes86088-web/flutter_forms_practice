@@ -17,6 +17,10 @@ class MyApp extends StatelessWidget {
 }
 
 class ThisWidgetContainsForm extends StatefulWidget {
+  final String fieldName;
+
+  ThisWidgetContainsForm({required this.fieldName});
+
   State<ThisWidgetContainsForm> createState() => _StateThisWidgetContainsForm();
 }
 
@@ -44,14 +48,24 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
 
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Add new details for the student")),
+      appBar: AppBar(
+        title: Text("Change " + widget.fieldName /*+ " for the student"*/),
+        backgroundColor: Colors.grey,
+      ),
       body: Form(
         child: Column(
+          //crossAxisAlignment : CrossAxisAlignment.center ,
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 15,
           children: [
+            //Container(
+            //width: 400,
+            //height: 70,
+            //child:
             TextFormField(
-              decoration: InputDecoration(labelText: 'Enter the new value'),
+              decoration: InputDecoration(
+                labelText: 'Enter the new ' + widget.fieldName,
+              ),
               validator: (stringValue) {
                 return stringValidator(stringValue, newString);
               },
@@ -60,8 +74,22 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
               },
               //),
             ),
-            TextButton(
-              child: Text("Confirm Changes"),
+            //),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blue,
+                foregroundColor: Colors.white,
+              ),
+              child: Container(
+                width: 200,
+                height: 50,
+                child: Row(
+                  children: [
+                    Text("Confirm changed " + widget.fieldName + "  "),
+                    Icon(Icons.check),
+                  ],
+                ),
+              ),
               onPressed: () {
                 formRef.currentState!.save();
                 submitNewDetails();
@@ -113,6 +141,7 @@ class ThisWidgetDisplaysStudentInfo extends StatelessWidget {
   final void Function() openFormForEditingName;
   final void Function() funcToIncreaseAttendance;
   final void Function() funcToDecreaseAttendance;
+  final void Function(int) funcToUpdateAttendance;
 
   ThisWidgetDisplaysStudentInfo({
     required this.receivedData,
@@ -121,6 +150,7 @@ class ThisWidgetDisplaysStudentInfo extends StatelessWidget {
     required this.openFormForEditingName,
     required this.funcToIncreaseAttendance,
     required this.funcToDecreaseAttendance,
+    required this.funcToUpdateAttendance,
   });
 
   Widget build(BuildContext context) {
@@ -128,57 +158,74 @@ class ThisWidgetDisplaysStudentInfo extends StatelessWidget {
         (receivedData.daysAttended).toString() + "/" + totalDays.toString();
 
     return Center(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 15,
+      child: Column(
         children: [
-          Column(
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 15,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Column(
                 children: [
-                  Text(receivedData.studentInfo.rollNo),
-                  IconButton(
-                    icon: Icon(Icons.edit),
-                    onPressed: openFormForEditingRollNo,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(receivedData.studentInfo.rollNo),
+                      IconButton(
+                        icon: Icon(Icons.edit),
+                        onPressed: openFormForEditingRollNo,
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(receivedData.studentInfo.name),
+                      IconButton(
+                        icon: Icon(Icons.edit),
+                        onPressed: openFormForEditingName,
+                      ),
+                    ],
                   ),
                 ],
               ),
-              Row(
+              Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(receivedData.studentInfo.name),
-                  IconButton(
-                    icon: Icon(Icons.edit),
-                    onPressed: openFormForEditingName,
+                  MiniBarGraph(
+                    currValue: receivedData.daysAttended,
+                    maxValue: totalDays,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(
+                        icon: Icon(Icons.remove),
+                        onPressed: funcToDecreaseAttendance,
+                      ),
+                      Text(formattedAttendance),
+                      IconButton(
+                        icon: Icon(Icons.add),
+                        onPressed: funcToIncreaseAttendance,
+                      ),
+                    ],
                   ),
                 ],
               ),
             ],
           ),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              MiniBarGraph(
-                currValue: receivedData.daysAttended,
-                maxValue: totalDays,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    icon: Icon(Icons.remove),
-                    onPressed: funcToDecreaseAttendance,
-                  ),
-                  Text(formattedAttendance),
-                  IconButton(
-                    icon: Icon(Icons.add),
-                    onPressed: funcToIncreaseAttendance,
-                  ),
-                  
-                ],
-              ),
-            ],
+          Container(
+            width: 400,
+            height: 50,
+            child: Slider(
+              divisions: 20,
+              activeColor: Colors.blue,
+              min: 0,
+              max: 100,
+              value: 1.0 * receivedData.daysAttended,
+              onChanged: (newValue) {
+                funcToUpdateAttendance(newValue.floor());
+              },
+            ),
           ),
         ],
       ),
@@ -200,12 +247,26 @@ class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
 
   int totalDays = 100;
 
-  Future<String> thisFunctionLaunchesForm() async {
+  Future<String> thisFunctionLaunchesForm(String fieldName) async {
     String result = await Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => ThisWidgetContainsForm()),
+      MaterialPageRoute(
+        builder: (context) => ThisWidgetContainsForm(fieldName: fieldName),
+      ),
     );
     return result;
+  }
+
+  void updateAttendance(int newValue) {
+    if ((newValue > -1) & (newValue < 101)) {
+      setState(() {
+        studentData.daysAttended = newValue;
+      });
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("The chosen value is invalid for attendance !")),
+      );
+    }
   }
 
   void increaseAttendance() {
@@ -247,14 +308,14 @@ class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
   }
 
   void openFormForEditingRollNo() async {
-    String newRollNo = await thisFunctionLaunchesForm();
+    String newRollNo = await thisFunctionLaunchesForm("Roll No.");
     setState(() {
       studentData.studentInfo.rollNo = newRollNo;
     });
   }
 
   void openFormForEditingName() async {
-    String newName = await thisFunctionLaunchesForm();
+    String newName = await thisFunctionLaunchesForm("Name");
     setState(() {
       studentData.studentInfo.name = newName;
     });
@@ -262,6 +323,10 @@ class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
 
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        title: Text("Change details"),
+        backgroundColor: Colors.grey,
+      ),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -273,6 +338,7 @@ class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
               openFormForEditingName: openFormForEditingName,
               funcToIncreaseAttendance: increaseAttendance,
               funcToDecreaseAttendance: decreaseAttendance,
+              funcToUpdateAttendance: updateAttendance,
             ),
           ],
         ),
