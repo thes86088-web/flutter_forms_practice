@@ -11,157 +11,140 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: ThisScreenLaunchesForm(),
+      home: Scaffold(body: Center(child: ThisPageHasInfoAndButton())),
     );
   }
 }
 
-class ThisWidgetRespondsToFormData extends StatelessWidget {
-  final bool formLaunched;
-  final bool submittedSuccessfully;
-  final FormData formData;
+class ThisWidgetContainsForm extends StatefulWidget {
+  final GlobalKey<_ThisPageHasInfoAndButtonState> mainPageStateRef;
 
-  ThisWidgetRespondsToFormData({
-    required this.formLaunched,
-    required this.submittedSuccessfully,
-    required this.formData,
-  });
+  ThisWidgetContainsForm({required this.mainPageStateRef});
 
-  /*
-  ThisWidgetRespondsToFormData( bool flag, this.formData ){
-    this.submittedSuccessfully = flag ;
-  }
-  */
+  State<ThisWidgetContainsForm> createState() => _StateThisWidgetContainsForm();
+}
 
-  Color colorBasedOnFormData(FormData fD) {
-    return Color.fromARGB(100, fD.red, fD.green, fD.blue);
+class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
+  //StudentInfo formData = StudentInfo(  ) ;
+  String newRollNo = "newDefaultRollNo";
+  String newName = "newDefaultName";
+  int newAttendance = 1;
+
+  StudentInfo packAsStudentInfo() {
+    StudentInfo result = StudentInfo(
+      rollNo: newRollNo,
+      name: newName,
+      daysAttended: newAttendance,
+    );
+    return result;
   }
 
   Widget build(BuildContext context) {
-    String labelContent = (submittedSuccessfully)
-        ? "form Submitted !"
-        : "default";
+    return Form(child: TextFormField(), key: widget.mainPageStateRef);
+  }
+}
 
-    Color chosenColor = (submittedSuccessfully)
-        ? colorBasedOnFormData(formData)
-        : Colors.black87;
+class ThisWidgetDisplaysStudentInfo extends StatelessWidget {
+  final StudentInfo receivedData;
 
+  ThisWidgetDisplaysStudentInfo(this.receivedData);
+
+  Widget build(BuildContext context) {
     return Column(
       children: [
-        Center(child: Text(labelContent)),
-        Container(color: chosenColor, height: 200, width: 200),
+        Text(receivedData.rollNo),
+        Text(receivedData.name),
+        Text((receivedData.daysAttended).toString()),
       ],
     );
   }
 }
 
-class ThisScreenLaunchesForm extends StatefulWidget {
-  State<ThisScreenLaunchesForm> createState() => _ThisScreenLaunchesFormState();
-}
+class ButtonToLaunchForm extends StatelessWidget {
+  //final GlobalKey<_ThisPageHasInfoAndButtonState> mainPageStateRef;
+  final ActiveInactiveColors activeInactiveColors;
+  final Future<StudentInfo> Function() funcToLaunchForm;
 
-class _ThisScreenLaunchesFormState extends State<ThisScreenLaunchesForm> {
-  //Widget displayFormInfo () {}
-
-  //String content = " No data obtained from the form yet ";
-  bool formLaunched = false;
-  bool submittedSuccessfully = false;
-  FormData formData = FormData(0, 0, 0);
-
-  Future<FormData> receiveFromForm() async {
-    var tempCount = 0;
-    while (tempCount < 100) {
-      tempCount = tempCount + 1;
-    }
-    //Future< FormData > result = FormData(13, 13, 13);
-    FormData result = FormData(13, 13, 13);
-    return result;
-    //return FormData( 13, 13, 13 );
-  }
-
-  void updateData(FormData newFormData) {
-    setState(() {
-      formData = newFormData;
-    });
-  }
-
-  void showLoading() {
-    setState(() {
-      formLaunched = true;
-      submittedSuccessfully = false;
-    });
-  }
-
-  void backFromLoading() {
-    setState(() {
-      formLaunched = false;
-      submittedSuccessfully = true;
-    });
-  }
+  ButtonToLaunchForm({
+    //required this.mainPageStateRef,
+    required this.activeInactiveColors,
+    required this.funcToLaunchForm,
+  });
 
   Widget build(BuildContext context) {
-    final Widget content;
-
-    if (formLaunched == true && submittedSuccessfully == false) {
-      content = CircularProgressIndicator();
-    } else {
-      content = ThisWidgetRespondsToFormData(
-        formLaunched: formLaunched,
-        submittedSuccessfully: submittedSuccessfully,
-        formData: formData,
-      );
-    }
-
-    /*if (formLaunched) {
-      if (submittedSuccessfully) {
-        content = ThisWidgetRespondsToFormData(
-          formLaunched: formLaunched,
-          submittedSuccessfully: submittedSuccessfully,
-          formData: formData,
-        );
-      } else {
-        content = CircularProgressIndicator();
-      }
-    } else {
-        content = ThisWidgetRespondsToFormData(
-        formLaunched: formLaunched,
-        submittedSuccessfully: submittedSuccessfully,
-        formData: formData,
-      );
-    }
-    */
-    return Scaffold(
-      body: Column(
-        children: [
-          /*Text( content )*/
-          content,
-
-          /*ThisWidgetRespondsToFormData(
-            formLaunched : formLaunched,
-            submittedSuccessfully : submittedSuccessfully,
-            formData : formData,
-          ),*/
-          ElevatedButton(
-            child: Text("Launch Form"),
-            onPressed: () async {
-              showLoading();
-              //Future< FormData > receivedFormData = await receiveFromForm( );
-              FormData receivedFormData = await receiveFromForm();
-
-              updateData(receivedFormData);
-              backFromLoading();
-
-              //Navigator.of(context).push( MaterialPage  );
-            },
-          ),
-        ],
-      ),
+    return ElevatedButton(
+      child: Text("Edit Details"),
+      onPressed: () {
+        //funcToLaunchForm( mainPageStateRef : mainPageStateRef );
+        funcToLaunchForm();
+      },
     );
   }
 }
 
-class FormData {
-  int red;
-  int green;
-  int blue;
-  FormData(this.red, this.green, this.blue);
+class ThisPageHasInfoAndButton extends StatefulWidget {
+  State<ThisPageHasInfoAndButton> createState() =>
+      _ThisPageHasInfoAndButtonState();
+}
+
+class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
+  StudentInfo studentInfo = StudentInfo(
+    rollNo: "defaultRollNo",
+    name: "defaultName",
+    daysAttended: 0,
+  );
+  GlobalKey<_ThisPageHasInfoAndButtonState> stateRef =
+      GlobalKey<_ThisPageHasInfoAndButtonState>();
+
+  Future<StudentInfo> thisFunctionLaunchesForm() async {
+    StudentInfo result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            ThisWidgetContainsForm(mainPageStateRef: stateRef),
+      ),
+    );
+    return result;
+  }
+
+  //_ThisPageHasInfoAndButton( {super.key} );
+
+  Widget build(BuildContext context) {
+    ActiveInactiveColors buttonColors = ActiveInactiveColors(
+      activeColor: Colors.grey,
+      inactiveColor: Colors.blue,
+    );
+
+    return Column(
+      children: [
+        ThisWidgetDisplaysStudentInfo(studentInfo),
+        ButtonToLaunchForm(
+          /*mainPageStateRef : stateRef, */ activeInactiveColors: buttonColors,
+          funcToLaunchForm: thisFunctionLaunchesForm,
+        ),
+      ],
+    );
+  }
+}
+
+class ActiveInactiveColors {
+  Color activeColor;
+  Color inactiveColor;
+
+  ActiveInactiveColors({
+    required this.activeColor,
+    required this.inactiveColor,
+  });
+}
+
+class StudentInfo {
+  String rollNo;
+  String name;
+  int daysAttended;
+
+  StudentInfo({
+    required this.rollNo,
+    required this.name,
+    required this.daysAttended,
+  });
 }
