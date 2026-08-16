@@ -42,13 +42,13 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
     return result;
   }
 
-  void submitNewName() {
+  void submitNewDetails() {
     StudentInfo newStudentInfo = packAsStudentInfo();
     Navigator.pop(context, newStudentInfo);
   }
 
-  String? stringValidator(String? receivedString) {
-    if (receivedString == newName) {
+  String? stringValidator(String? receivedString, String? currString ) {
+    if (receivedString == currString ) {
       return "same as existing details !";
     } else {
       if ((receivedString == null) | (receivedString!.trim().isEmpty)) {
@@ -58,36 +58,33 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
       }
     }
   }
-  /*
-	String? intValidator( String receivedString ) {
-	    final int parsedValue = int.tryParse(receivedString) ;
-	    
-		if ( parsedValue == newAttendance ) {
-			return "same as existing details !";
-		} else {
-			if (receivedString == null) {
-				return "this field cannot be empty !";
-			} else {
-			    if( parsedValue < 0 ){
-			        return "attendance cannot be less than zero days"
-			    }
-				return null;
-			}
-		}
-	}
-	*/
 
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Add new details for the student")),
       body: Form(
         child: Column(
+          mainAxisAlignment : MainAxisAlignment.center,
+          spacing : 15 ,
           children: [
             /*Expanded(
 		                         child:*/
             TextFormField(
+              decoration : InputDecoration(
+              labelText: 'Enter Roll No of the Student' ) ,
+              validator: (rollNoValue) {
+                return stringValidator(rollNoValue, newName );
+              },
+              onSaved: (rollNoValue) {
+                newRollNo = rollNoValue!;
+              },
+              //),
+            ),
+            TextFormField(
+              decoration : InputDecoration(
+              labelText: 'Enter Name of the Student' ) ,
               validator: (nameValue) {
-                return stringValidator(nameValue);
+                return stringValidator(nameValue, newRollNo );
               },
               onSaved: (nameValue) {
                 newName = nameValue!;
@@ -95,10 +92,10 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
               //),
             ),
             TextButton(
-              child: Text("Confirm Name"),
+              child: Text("Confirm Changes"),
               onPressed: () {
                 formRef.currentState!.save();
-                submitNewName();
+                submitNewDetails();
               },
             ),
           ],
@@ -116,6 +113,7 @@ class ThisWidgetDisplaysStudentInfo extends StatelessWidget {
 
   Widget build(BuildContext context) {
     return Column(
+      spacing : 15,
       children: [
         Text(receivedData.studentInfo.rollNo),
         Text(receivedData.studentInfo.name),
