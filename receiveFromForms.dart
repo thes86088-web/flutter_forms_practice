@@ -11,38 +11,19 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: ThisPageHasInfoAndButton()
+      home: ThisPageHasInfoAndButton(),
     );
   }
 }
 
 class ThisWidgetContainsForm extends StatefulWidget {
-  //final GlobalKey<_ThisPageHasInfoAndButtonState> mainPageStateRef;
-
-  //ThisWidgetContainsForm({required this.mainPageStateRef});
-
   State<ThisWidgetContainsForm> createState() => _StateThisWidgetContainsForm();
 }
 
 class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
-  //StudentInfo formData = StudentInfo(  ) ;
-
   GlobalKey<FormState> formRef = GlobalKey<FormState>();
 
   String newString = "newStringValue";
-
-  //int newAttendance = 1;
-
-  /*
-  StudentInfo packAsStudentInfo() {
-    StudentInfo result = StudentInfo(
-      rollNo: newRollNo,
-      name: newName,
-      //daysAttended: newAttendance,
-    );
-    return result;
-  }
-  */
 
   void submitNewDetails() {
     String outputString = newString;
@@ -108,16 +89,16 @@ class MiniBarGraph extends StatelessWidget {
       perc = currValue / maxValue;
     }
     return Container(
-      height : 20,
+      height: 20,
       width: 200,
       child: Row(
         children: [
           Container(
-            height : 20,
-            width: perc*200,
+            height: 20,
+            width: perc * 200,
             color: ((perc >= 0.75) ? Colors.green : Colors.red),
           ),
-          Expanded(child: Container( color : Colors.black)),
+          Expanded(child: Container(color: Colors.black)),
         ],
       ),
     );
@@ -129,15 +110,22 @@ class ThisWidgetDisplaysStudentInfo extends StatelessWidget {
   final int totalDays;
   final void Function() openFormForEditingRollNo;
   final void Function() openFormForEditingName;
+  final void Function() funcToIncreaseAttendance;
+  final void Function() funcToDecreaseAttendance;
 
   ThisWidgetDisplaysStudentInfo({
     required this.receivedData,
     required this.totalDays,
     required this.openFormForEditingRollNo,
     required this.openFormForEditingName,
+    required this.funcToIncreaseAttendance,
+    required this.funcToDecreaseAttendance,
   });
 
   Widget build(BuildContext context) {
+    String formattedAttendance =
+        (receivedData.daysAttended).toString() + "/" + totalDays.toString();
+
     return Center(
       child: Column(
         //mainAxisAlignment: MainAxisAlignment.center,
@@ -167,37 +155,25 @@ class ThisWidgetDisplaysStudentInfo extends StatelessWidget {
             currValue: receivedData.daysAttended,
             maxValue: totalDays,
           ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                icon: Icon(Icons.remove),
+                onPressed: funcToDecreaseAttendance,
+              ),
+              Text(formattedAttendance),
+              IconButton(
+                icon: Icon(Icons.add),
+                onPressed: funcToIncreaseAttendance,
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 }
-
-/*
-class ButtonToLaunchForm extends StatelessWidget {
-  //final GlobalKey<_ThisPageHasInfoAndButtonState> mainPageStateRef;
-  final ActiveInactiveColors activeInactiveColors;
-  //final Future<StudentInfo> Function() funcToLaunchForm;
-  final void Function() funcToLaunchForm;
-
-  ButtonToLaunchForm({
-    //required this.mainPageStateRef,
-    required this.activeInactiveColors,
-    required this.funcToLaunchForm,
-  });
-
-  Widget build(BuildContext context) {
-    return ElevatedButton(
-      //color : activeInactiveColors.activeColor,
-      child: Text("Edit Details"),
-      onPressed: () {
-        //funcToLaunchForm( mainPageStateRef : mainPageStateRef );
-        funcToLaunchForm();
-      },
-    );
-  }
-}
-*/
 
 class ThisPageHasInfoAndButton extends StatefulWidget {
   State<ThisPageHasInfoAndButton> createState() =>
@@ -211,18 +187,52 @@ class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
     daysAttended: 0,
   );
 
-  /*GlobalKey<_ThisPageHasInfoAndButtonState> stateRef =
-	    GlobalKey<_ThisPageHasInfoAndButtonState>();
-	*/
+  int totalDays = 100;
+
   Future<String> thisFunctionLaunchesForm() async {
     String result = await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) =>
-            ThisWidgetContainsForm(/*mainPageStateRef: stateRef*/),
-      ),
+      MaterialPageRoute(builder: (context) => ThisWidgetContainsForm()),
     );
     return result;
+  }
+
+  void increaseAttendance() {
+    int newHigh;
+
+    if (studentData.daysAttended == totalDays) {
+      newHigh = totalDays;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "Attendance cannot be higher than total number of lectures !",
+          ),
+        ),
+      );
+    } else {
+      newHigh = studentData.daysAttended + 1;
+    }
+
+    setState(() {
+      studentData.daysAttended = newHigh;
+    });
+  }
+
+  void decreaseAttendance() {
+    int newLow;
+
+    if (studentData.daysAttended == 0) {
+      newLow = 0;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Attendance cannot be lower than zero")),
+      );
+    } else {
+      newLow = studentData.daysAttended - 1;
+    }
+
+    setState(() {
+      studentData.daysAttended = newLow;
+    });
   }
 
   void openFormForEditingRollNo() async {
@@ -239,38 +249,20 @@ class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
     });
   }
 
-  /*
-   void updateStudentDetails() async {
-    StudentInfo newValues = await thisFunctionLaunchesForm();
-    setState(() {
-      studentData.studentInfo = newValues;
-    });
-  }
-  */
-  //_ThisPageHasInfoAndButton( {super.key} );
-
   Widget build(BuildContext context) {
-    /*ActiveInactiveColors buttonColors = ActiveInactiveColors(
-      activeColor: Colors.grey,
-      inactiveColor: Colors.blue,
-    );
-    */
-
     return Scaffold(
       body: Center(
         child: Column(
+          mainAxisAlignment : MainAxisAlignment.center,
           children: [
             ThisWidgetDisplaysStudentInfo(
               receivedData: studentData,
-              totalDays: 100,
+              totalDays: totalDays,
               openFormForEditingRollNo: openFormForEditingRollNo,
               openFormForEditingName: openFormForEditingName,
+              funcToIncreaseAttendance: increaseAttendance,
+              funcToDecreaseAttendance: decreaseAttendance,
             ),
-            /*ButtonToLaunchForm(
-              /*mainPageStateRef : stateRef, */ activeInactiveColors:
-                  buttonColors,
-              funcToLaunchForm: updateStudentDetails,
-            ),*/
           ],
         ),
       ),
