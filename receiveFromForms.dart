@@ -40,7 +40,10 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
   }
 
   Widget build(BuildContext context) {
-    return Form(child: TextFormField(), key: widget.mainPageStateRef);
+    return Scaffold(
+      appBar: AppBar(title: Text("Add new details for the student")),
+      body: Form(child: TextFormField(), key: widget.mainPageStateRef),
+    );
   }
 }
 
@@ -73,6 +76,7 @@ class ButtonToLaunchForm extends StatelessWidget {
 
   Widget build(BuildContext context) {
     return ElevatedButton(
+      //color : activeInactiveColors.activeColor,
       child: Text("Edit Details"),
       onPressed: () {
         //funcToLaunchForm( mainPageStateRef : mainPageStateRef );
