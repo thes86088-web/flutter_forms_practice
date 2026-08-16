@@ -17,9 +17,9 @@ class MyApp extends StatelessWidget {
 }
 
 class ThisWidgetContainsForm extends StatefulWidget {
-  final GlobalKey<_ThisPageHasInfoAndButtonState> mainPageStateRef;
+  //final GlobalKey<_ThisPageHasInfoAndButtonState> mainPageStateRef;
 
-  ThisWidgetContainsForm({required this.mainPageStateRef});
+  //ThisWidgetContainsForm({required this.mainPageStateRef});
 
   State<ThisWidgetContainsForm> createState() => _StateThisWidgetContainsForm();
 }
@@ -31,13 +31,13 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
 
   String newRollNo = "newDefaultRollNo";
   String newName = "newDefaultName";
-  int newAttendance = 1;
+  //int newAttendance = 1;
 
   StudentInfo packAsStudentInfo() {
     StudentInfo result = StudentInfo(
       rollNo: newRollNo,
       name: newName,
-      daysAttended: newAttendance,
+      //daysAttended: newAttendance,
     );
     return result;
   }
@@ -47,6 +47,36 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
     Navigator.pop(context, newStudentInfo);
   }
 
+  String? stringValidator(String? receivedString) {
+    if (receivedString == newName) {
+      return "same as existing details !";
+    } else {
+      if ((receivedString == null) | (receivedString!.trim().isEmpty)) {
+        return "this field cannot be empty !";
+      } else {
+        return null;
+      }
+    }
+  }
+  /*
+	String? intValidator( String receivedString ) {
+	    final int parsedValue = int.tryParse(receivedString) ;
+	    
+		if ( parsedValue == newAttendance ) {
+			return "same as existing details !";
+		} else {
+			if (receivedString == null) {
+				return "this field cannot be empty !";
+			} else {
+			    if( parsedValue < 0 ){
+			        return "attendance cannot be less than zero days"
+			    }
+				return null;
+			}
+		}
+	}
+	*/
+
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Add new details for the student")),
@@ -54,18 +84,10 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
         child: Column(
           children: [
             /*Expanded(
-              child:*/
+		                         child:*/
             TextFormField(
               validator: (nameValue) {
-                if (nameValue == newName) {
-                  return "same as existing details !";
-                } else {
-                  if ((nameValue == null) | (nameValue!.isEmpty)) {
-                    return "this field cannot be empty !";
-                  } else {
-                    return null;
-                  }
-                }
+                return stringValidator(nameValue);
               },
               onSaved: (nameValue) {
                 newName = nameValue!;
@@ -88,15 +110,15 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
 }
 
 class ThisWidgetDisplaysStudentInfo extends StatelessWidget {
-  final StudentInfo receivedData;
+  final StudentData receivedData;
 
   ThisWidgetDisplaysStudentInfo(this.receivedData);
 
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(receivedData.rollNo),
-        Text(receivedData.name),
+        Text(receivedData.studentInfo.rollNo),
+        Text(receivedData.studentInfo.name),
         Text((receivedData.daysAttended).toString()),
       ],
     );
@@ -133,20 +155,21 @@ class ThisPageHasInfoAndButton extends StatefulWidget {
 }
 
 class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
-  StudentInfo studentInfo = StudentInfo(
-    rollNo: "defaultRollNo",
-    name: "defaultName",
+  StudentData studentData = StudentData(
+    studentInfo: StudentInfo(rollNo: "defaultRollNo", name: "defaultName"),
+
     daysAttended: 0,
   );
-  GlobalKey<_ThisPageHasInfoAndButtonState> stateRef =
-      GlobalKey<_ThisPageHasInfoAndButtonState>();
 
+  /*GlobalKey<_ThisPageHasInfoAndButtonState> stateRef =
+	    GlobalKey<_ThisPageHasInfoAndButtonState>();
+	*/
   Future<StudentInfo> thisFunctionLaunchesForm() async {
     StudentInfo result = await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) =>
-            ThisWidgetContainsForm(mainPageStateRef: stateRef),
+            ThisWidgetContainsForm(/*mainPageStateRef: stateRef*/),
       ),
     );
     return result;
@@ -155,7 +178,7 @@ class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
   void updateStudentDetails() async {
     StudentInfo newValues = await thisFunctionLaunchesForm();
     setState(() {
-      studentInfo = newValues;
+      studentData.studentInfo = newValues;
     });
   }
 
@@ -167,14 +190,19 @@ class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
       inactiveColor: Colors.blue,
     );
 
-    return Column(
-      children: [
-        ThisWidgetDisplaysStudentInfo(studentInfo),
-        ButtonToLaunchForm(
-          /*mainPageStateRef : stateRef, */ activeInactiveColors: buttonColors,
-          funcToLaunchForm: updateStudentDetails,
+    return Scaffold(
+      body: Center(
+        child: Column(
+          children: [
+            ThisWidgetDisplaysStudentInfo(studentData),
+            ButtonToLaunchForm(
+              /*mainPageStateRef : stateRef, */ activeInactiveColors:
+                  buttonColors,
+              funcToLaunchForm: updateStudentDetails,
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -192,11 +220,13 @@ class ActiveInactiveColors {
 class StudentInfo {
   String rollNo;
   String name;
+
+  StudentInfo({required this.rollNo, required this.name});
+}
+
+class StudentData {
+  StudentInfo studentInfo;
   int daysAttended;
 
-  StudentInfo({
-    required this.rollNo,
-    required this.name,
-    required this.daysAttended,
-  });
+  StudentData({required this.studentInfo, required this.daysAttended});
 }
