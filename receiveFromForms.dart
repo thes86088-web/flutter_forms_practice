@@ -11,7 +11,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Scaffold(body: Center(child: ThisPageHasInfoAndButton())),
+      home: ThisPageHasInfoAndButton()
     );
   }
 }
@@ -29,10 +29,11 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
 
   GlobalKey<FormState> formRef = GlobalKey<FormState>();
 
-  String newRollNo = "newDefaultRollNo";
-  String newName = "newDefaultName";
+  String newString = "newStringValue";
+
   //int newAttendance = 1;
 
+  /*
   StudentInfo packAsStudentInfo() {
     StudentInfo result = StudentInfo(
       rollNo: newRollNo,
@@ -41,14 +42,15 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
     );
     return result;
   }
+  */
 
   void submitNewDetails() {
-    StudentInfo newStudentInfo = packAsStudentInfo();
-    Navigator.pop(context, newStudentInfo);
+    String outputString = newString;
+    Navigator.pop(context, outputString);
   }
 
-  String? stringValidator(String? receivedString, String? currString ) {
-    if (receivedString == currString ) {
+  String? stringValidator(String? receivedString, String? currString) {
+    if (receivedString == currString) {
       return "same as existing details !";
     } else {
       if ((receivedString == null) | (receivedString!.trim().isEmpty)) {
@@ -64,30 +66,16 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
       appBar: AppBar(title: Text("Add new details for the student")),
       body: Form(
         child: Column(
-          mainAxisAlignment : MainAxisAlignment.center,
-          spacing : 15 ,
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 15,
           children: [
-            /*Expanded(
-		                         child:*/
             TextFormField(
-              decoration : InputDecoration(
-              labelText: 'Enter Roll No of the Student' ) ,
-              validator: (rollNoValue) {
-                return stringValidator(rollNoValue, newName );
+              decoration: InputDecoration(labelText: 'Enter the new value'),
+              validator: (stringValue) {
+                return stringValidator(stringValue, newString);
               },
-              onSaved: (rollNoValue) {
-                newRollNo = rollNoValue!;
-              },
-              //),
-            ),
-            TextFormField(
-              decoration : InputDecoration(
-              labelText: 'Enter Name of the Student' ) ,
-              validator: (nameValue) {
-                return stringValidator(nameValue, newRollNo );
-              },
-              onSaved: (nameValue) {
-                newName = nameValue!;
+              onSaved: (stringValue) {
+                newString = stringValue!;
               },
               //),
             ),
@@ -106,23 +94,86 @@ class _StateThisWidgetContainsForm extends State<ThisWidgetContainsForm> {
   }
 }
 
-class ThisWidgetDisplaysStudentInfo extends StatelessWidget {
-  final StudentData receivedData;
+class MiniBarGraph extends StatelessWidget {
+  final int currValue;
+  final int maxValue;
 
-  ThisWidgetDisplaysStudentInfo(this.receivedData);
+  MiniBarGraph({required this.currValue, required this.maxValue});
 
   Widget build(BuildContext context) {
-    return Column(
-      spacing : 15,
-      children: [
-        Text(receivedData.studentInfo.rollNo),
-        Text(receivedData.studentInfo.name),
-        Text((receivedData.daysAttended).toString()),
-      ],
+    final double perc;
+    if (maxValue == 0) {
+      perc = 0;
+    } else {
+      perc = currValue / maxValue;
+    }
+    return Container(
+      height : 20,
+      width: 200,
+      child: Row(
+        children: [
+          Container(
+            height : 20,
+            width: perc*200,
+            color: ((perc >= 0.75) ? Colors.green : Colors.red),
+          ),
+          Expanded(child: Container( color : Colors.black)),
+        ],
+      ),
     );
   }
 }
 
+class ThisWidgetDisplaysStudentInfo extends StatelessWidget {
+  final StudentData receivedData;
+  final int totalDays;
+  final void Function() openFormForEditingRollNo;
+  final void Function() openFormForEditingName;
+
+  ThisWidgetDisplaysStudentInfo({
+    required this.receivedData,
+    required this.totalDays,
+    required this.openFormForEditingRollNo,
+    required this.openFormForEditingName,
+  });
+
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        //mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 15,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(receivedData.studentInfo.rollNo),
+              IconButton(
+                icon: Icon(Icons.edit),
+                onPressed: openFormForEditingRollNo,
+              ),
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(receivedData.studentInfo.name),
+              IconButton(
+                icon: Icon(Icons.edit),
+                onPressed: openFormForEditingName,
+              ),
+            ],
+          ),
+          MiniBarGraph(
+            currValue: receivedData.daysAttended,
+            maxValue: totalDays,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/*
 class ButtonToLaunchForm extends StatelessWidget {
   //final GlobalKey<_ThisPageHasInfoAndButtonState> mainPageStateRef;
   final ActiveInactiveColors activeInactiveColors;
@@ -146,6 +197,7 @@ class ButtonToLaunchForm extends StatelessWidget {
     );
   }
 }
+*/
 
 class ThisPageHasInfoAndButton extends StatefulWidget {
   State<ThisPageHasInfoAndButton> createState() =>
@@ -162,8 +214,8 @@ class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
   /*GlobalKey<_ThisPageHasInfoAndButtonState> stateRef =
 	    GlobalKey<_ThisPageHasInfoAndButtonState>();
 	*/
-  Future<StudentInfo> thisFunctionLaunchesForm() async {
-    StudentInfo result = await Navigator.push(
+  Future<String> thisFunctionLaunchesForm() async {
+    String result = await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) =>
@@ -173,31 +225,52 @@ class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
     return result;
   }
 
-  void updateStudentDetails() async {
+  void openFormForEditingRollNo() async {
+    String newRollNo = await thisFunctionLaunchesForm();
+    setState(() {
+      studentData.studentInfo.rollNo = newRollNo;
+    });
+  }
+
+  void openFormForEditingName() async {
+    String newName = await thisFunctionLaunchesForm();
+    setState(() {
+      studentData.studentInfo.name = newName;
+    });
+  }
+
+  /*
+   void updateStudentDetails() async {
     StudentInfo newValues = await thisFunctionLaunchesForm();
     setState(() {
       studentData.studentInfo = newValues;
     });
   }
-
+  */
   //_ThisPageHasInfoAndButton( {super.key} );
 
   Widget build(BuildContext context) {
-    ActiveInactiveColors buttonColors = ActiveInactiveColors(
+    /*ActiveInactiveColors buttonColors = ActiveInactiveColors(
       activeColor: Colors.grey,
       inactiveColor: Colors.blue,
     );
+    */
 
     return Scaffold(
       body: Center(
         child: Column(
           children: [
-            ThisWidgetDisplaysStudentInfo(studentData),
-            ButtonToLaunchForm(
+            ThisWidgetDisplaysStudentInfo(
+              receivedData: studentData,
+              totalDays: 100,
+              openFormForEditingRollNo: openFormForEditingRollNo,
+              openFormForEditingName: openFormForEditingName,
+            ),
+            /*ButtonToLaunchForm(
               /*mainPageStateRef : stateRef, */ activeInactiveColors:
                   buttonColors,
               funcToLaunchForm: updateStudentDetails,
-            ),
+            ),*/
           ],
         ),
       ),
