@@ -92,6 +92,7 @@ class MiniBarGraph extends StatelessWidget {
       height: 20,
       width: 200,
       child: Row(
+        //mainAxisAlignment : MainAxisAlignment.center,
         children: [
           Container(
             height: 20,
@@ -127,45 +128,55 @@ class ThisWidgetDisplaysStudentInfo extends StatelessWidget {
         (receivedData.daysAttended).toString() + "/" + totalDays.toString();
 
     return Center(
-      child: Column(
-        //mainAxisAlignment: MainAxisAlignment.center,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         spacing: 15,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Column(
             children: [
-              Text(receivedData.studentInfo.rollNo),
-              IconButton(
-                icon: Icon(Icons.edit),
-                onPressed: openFormForEditingRollNo,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(receivedData.studentInfo.rollNo),
+                  IconButton(
+                    icon: Icon(Icons.edit),
+                    onPressed: openFormForEditingRollNo,
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(receivedData.studentInfo.name),
+                  IconButton(
+                    icon: Icon(Icons.edit),
+                    onPressed: openFormForEditingName,
+                  ),
+                ],
               ),
             ],
           ),
-          Row(
+          Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(receivedData.studentInfo.name),
-              IconButton(
-                icon: Icon(Icons.edit),
-                onPressed: openFormForEditingName,
+              MiniBarGraph(
+                currValue: receivedData.daysAttended,
+                maxValue: totalDays,
               ),
-            ],
-          ),
-          MiniBarGraph(
-            currValue: receivedData.daysAttended,
-            maxValue: totalDays,
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                icon: Icon(Icons.remove),
-                onPressed: funcToDecreaseAttendance,
-              ),
-              Text(formattedAttendance),
-              IconButton(
-                icon: Icon(Icons.add),
-                onPressed: funcToIncreaseAttendance,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.remove),
+                    onPressed: funcToDecreaseAttendance,
+                  ),
+                  Text(formattedAttendance),
+                  IconButton(
+                    icon: Icon(Icons.add),
+                    onPressed: funcToIncreaseAttendance,
+                  ),
+                  
+                ],
               ),
             ],
           ),
@@ -253,7 +264,7 @@ class _ThisPageHasInfoAndButtonState extends State<ThisPageHasInfoAndButton> {
     return Scaffold(
       body: Center(
         child: Column(
-          mainAxisAlignment : MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             ThisWidgetDisplaysStudentInfo(
               receivedData: studentData,
